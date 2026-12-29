@@ -7,3 +7,19 @@ class PolicyConfigError(ValueError):
 
 class RegistryError(ValueError):
     """An extension could not be registered, selected, or loaded."""
+
+
+class ProviderError(RuntimeError):
+    """A provider call failed without exposing request or response content."""
+
+
+class ProviderRequestError(ProviderError):
+    """The request is outside the adapter's supported contract."""
+
+
+class ProviderTransportError(ProviderError):
+    """The provider connection or HTTP request failed."""
+
+
+class ProviderResponseError(ProviderError):
+    """The provider did not return a usable text response."""

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- Add synchronous text-chat adapters for cloud and local providers, with bounded HTTP transport and safe response validation.
+
 ## 0.3.0 (unreleased)
 
 - Scan TXT, CSV, PDF, and DOCX with the shared Shield pipeline and source-relative findings.
