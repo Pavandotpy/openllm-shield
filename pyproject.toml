@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openllm-shield"
-version = "0.5.0"
+version = "0.6.0"
 description = "Provider-agnostic, local security scanning for LLM applications"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -21,6 +21,7 @@ dependencies = []
 yaml = ["PyYAML>=6.0.2,<7"]
 documents = ["pypdf>=7.4.2,<8", "defusedxml>=0.7.1,<1"]
 gateway = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+ml = ["numpy>=1.26,<3", "onnxruntime>=1.20,<2", "tokenizers>=0.21,<1"]
 dev = [
     "build>=1.2,<2",
     "pytest>=8,<10",
