@@ -8,22 +8,52 @@ from ..models import Finding, Severity
 
 def _overlap_groups(
     findings: Iterable[Finding],
-) -> Iterator[tuple[int, int, Severity]]:
-    """Merge spans and retain the peak severity of each group."""
+) -> Iterator[tuple[int, int, list[Finding]]]:
+    """Group findings connected by overlapping half-open spans."""
     ordered = iter(sorted(findings, key=lambda finding: finding.start))
     first = next(ordered, None)
     if first is None:
         return
 
-    start, end, severity = first.start, first.end, first.severity
+    start, end = first.start, first.end
+    group = [first]
     for finding in ordered:
         if finding.start < end:
             end = max(end, finding.end)
-            severity = max(severity, finding.severity)
+            group.append(finding)
         else:
-            yield start, end, severity
-            start, end, severity = finding.start, finding.end, finding.severity
-    yield start, end, severity
+            yield start, end, group
+            start, end = finding.start, finding.end
+            group = [finding]
+    yield start, end, group
+
+
+@dataclass(frozen=True, slots=True)
+class RiskGroup:
+    """One independent scoring contribution and the rule IDs behind it."""
+
+    start: int
+    end: int
+    severity: Severity
+    weight: int
+    rule_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class RiskAssessment:
+    """Explain a score using only metadata and configured severity weights."""
+
+    groups: tuple[RiskGroup, ...]
+
+    @property
+    def raw_score(self) -> int:
+        """Return the sum of weights before applying the cap."""
+        return sum(group.weight for group in self.groups)
+
+    @property
+    def score(self) -> int:
+        """Return the bounded heuristic used for prioritization."""
+        return min(100, self.raw_score)
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,8 +77,14 @@ class RiskScorer:
 
     def score(self, findings: Iterable[Finding]) -> int:
         """Return a prioritization score on a 0 to 100 scale."""
+        return self.assess(findings).score
+
+    def assess(self, findings: Iterable[Finding]) -> RiskAssessment:
+        """Explain a score without needing access to the scanned text."""
         weights = (self.low, self.medium, self.high, self.critical)
-        total = sum(
-            weights[severity - 1] for _, _, severity in _overlap_groups(findings)
-        )
-        return min(100, total)
+        groups = []
+        for start, end, group in _overlap_groups(findings):
+            peak = max(finding.severity for finding in group)
+            rule_ids = tuple(sorted({finding.rule_id for finding in group}))
+            groups.append(RiskGroup(start, end, peak, weights[peak - 1], rule_ids))
+        return RiskAssessment(tuple(groups))

@@ -53,8 +53,26 @@ shield = Shield(policy=Policy(
 
 The optional review threshold adds a `REVIEW` decision when the score reaches the threshold. The score ranges from 0 to 100 and is a heuristic for prioritization. A score of zero means that the pipeline counted no weighted findings. Inspect `result.issues` for incomplete scans. The default policy blocks on scanner failure. `Policy(failure_mode=FailureMode.OPEN)` keeps enforcing findings already collected and can release partially inspected content. Inputs over `max_chars` always block. The defaults cap the input at 32,768 Unicode characters and the collection at 2,048 emitted findings per scan.
 
+### Load a YAML policy
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[yaml]"
+```
+
+```python
+from openllm_shield import Shield, load_policy
+
+shield = Shield(policy=load_policy("examples/policy.yaml"))
+```
+
+The loader validates fields and rejects duplicate keys. Invalid files raise `PolicyConfigError` during configuration, before scanning starts. The core SDK can run without the YAML extra.
+
+## Extend the SDK
+
+Use `ScannerRegistry` to select trusted scanners by name, `RiskScorer.assess()` to see each scoring contribution, and `result.diagnostics` to identify scanners that hit an operational issue. `BaseProvider` defines a common synchronous text-chat interface for adapters, and `ProviderRegistry` supports explicit registration and discovery of installed provider plugins. See the [extensibility guide](docs/extensibility.md) for examples and the plugin contract.
+
 ## Scope
 
 Prompt rules recognize selected English phrases and role markers. Per-character compatibility folding and removal of Unicode format characters help match some altered text. The PII rules cover common email shapes, NANP and international `+` phone candidates, Luhn-valid payment card candidates, and hyphenated US SSN candidates. Credential rules cover selected token formats, bearer values, credential assignments, database URLs, and private key blocks. Findings can include ordinary text that happens to match a pattern, and novel or differently formatted sensitive content can go undetected. Keep authorization and tool permissions in application code.
 
-Milestone 1 inspects plain text. Provider adapters, document parsing, streaming inspection, persistence, and stronger detection for confidential or unsafe output are future milestones. Read the [foundation guide](docs/foundation.md) for the scan mechanics, extension contract, and deployment considerations.
+The SDK inspects plain text and includes the provider interface. Provider adapters, document parsing, streaming inspection, persistence, and stronger detection for confidential or unsafe output are future milestones. Read the [foundation guide](docs/foundation.md) for the scan mechanics and deployment considerations.
