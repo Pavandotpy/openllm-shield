@@ -12,7 +12,10 @@ from .documents import (
     DocumentSpan,
 )
 from .engine import Shield
-from .exceptions import PolicyConfigError, RegistryError
+from .exceptions import (
+    PolicyConfigError, ProviderError, ProviderRequestError, ProviderResponseError,
+    ProviderTransportError, RegistryError,
+)
 from .models import (
     Action,
     Category,
@@ -55,6 +58,10 @@ __all__ = [
     "Message",
     "Policy",
     "PolicyConfigError",
+    "ProviderError",
+    "ProviderRequestError",
+    "ProviderResponseError",
+    "ProviderTransportError",
     "ProviderRegistry",
     "RegistryError",
     "RiskAssessment",

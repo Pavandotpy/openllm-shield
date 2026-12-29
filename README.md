@@ -90,8 +90,10 @@ The loader validates fields and rejects duplicate keys. Invalid files raise `Pol
 
 Use `ScannerRegistry` to select trusted scanners by name, `RiskScorer.assess()` to see each scoring contribution, and `result.diagnostics` to identify scanners that hit an operational issue. `BaseProvider` defines a common synchronous text-chat interface for adapters, and `ProviderRegistry` supports explicit registration and discovery of installed provider plugins. See the [extensibility guide](docs/extensibility.md) for examples and the plugin contract.
 
+Provider adapters are available for OpenAI-compatible services, hosted OpenAI, Anthropic, Gemini, Ollama, vLLM, and llama.cpp. Configure the adapter explicitly and surround each call with input and output policy checks. See the [provider guide](docs/providers.md) for setup and verified scope.
+
 ## Scope
 
 Prompt rules recognize selected English phrases and role markers. Per-character compatibility folding and removal of Unicode format characters help match some altered text. The PII rules cover common email shapes, NANP and international `+` phone candidates, Luhn-valid payment card candidates, and hyphenated US SSN candidates. Credential rules cover selected token formats, bearer values, credential assignments, database URLs, and private key blocks. Findings can include ordinary text that happens to match a pattern, and novel or differently formatted sensitive content can go undetected. Keep authorization and tool permissions in application code.
 
-The SDK inspects text and supported document formats and includes the provider interface. Provider adapters, streaming inspection, persistence, and stronger detection for confidential or unsafe output are future milestones. Read the [foundation guide](docs/foundation.md) for the scan mechanics and deployment considerations.
+The SDK inspects text and supported document formats and can call providers for synchronous text chat. Streaming inspection, persistence, and stronger detection for confidential or unsafe output are future milestones. Read the [foundation guide](docs/foundation.md) for the scan mechanics and deployment considerations.

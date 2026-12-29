@@ -45,4 +45,4 @@ my_adapter = "my_adapter:create_provider"
 
 `discover()` reads installed package metadata without importing adapter modules. `load_plugin("my_adapter", ...)` calls the selected factory and registers its `BaseProvider` instance. A collision or installation with multiple entry points of the same name causes a `RegistryError`. Factory options are passed as keyword arguments. Load only trusted installed plugins because importing the module and calling the factory execute its code in your process.
 
-The common contract covers synchronous text chat. Adapter-specific request translation, remote API validation, streaming, tool calls, structured outputs, and multimodal capabilities are future work.
+The common contract covers synchronous text chat. Milestone 4 adds adapter-specific translation and response validation. See the [provider guide](providers.md) for supported APIs and verification scope.
