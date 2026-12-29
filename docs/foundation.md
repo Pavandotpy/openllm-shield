@@ -41,4 +41,4 @@ shield = Shield(scanners=[
 
 Keep input and output scans on the release path. Treat retrieved passages and tool results as untrusted when assembling a prompt. Enforce resource access and tool permissions independently of model decisions. In a production deployment, tune the rules against representative benign traffic with known false positives and a labeled set of blocked cases. Keep fail-closed behavior at sensitive boundaries and record only expected metadata such as action, rule IDs, and issue codes. The result’s `repr` omits `text`, but generic dataclass serialization includes it. Select metadata fields explicitly in telemetry and use restricted access controls for any content retained for review.
 
-The next milestone adds explicit provider request and response contracts, scanner and provider registries, and YAML policy configuration. Both the future SDK adapters and the gateway can call the same `Shield` API at the input and output boundaries.
+Milestone 2 adds provider request and response contracts, scanner and provider registries, and YAML policy configuration. The [extensibility guide](extensibility.md) shows how to use them with the same `Shield` API.

@@ -4,6 +4,8 @@ import re
 from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
 
+_RULE_IDENTIFIER = re.compile(r"[a-z][a-z0-9_.-]{0,63}")
+
 
 class Action(StrEnum):
     """Disposition of the submitted text."""
@@ -57,8 +59,8 @@ class Finding:
     end: int
 
     def __post_init__(self) -> None:
-        if not isinstance(self.rule_id, str) or not re.fullmatch(
-            r"[a-z][a-z0-9_.-]{0,63}", self.rule_id
+        if not isinstance(self.rule_id, str) or not _RULE_IDENTIFIER.fullmatch(
+            self.rule_id
         ):
             raise ValueError("invalid finding rule identifier")
         if not isinstance(self.category, Category):
@@ -72,6 +74,14 @@ class Finding:
 
 
 @dataclass(frozen=True, slots=True)
+class ScannerDiagnostic:
+    """An operational issue attributed to a scanner without exception text."""
+
+    scanner: str
+    issue: ScanIssue
+
+
+@dataclass(frozen=True, slots=True)
 class ScanResult:
     """Policy verdict, metadata, and releasable text when policy permits it."""
 
@@ -81,3 +91,4 @@ class ScanResult:
     findings: tuple[Finding, ...]
     issues: tuple[ScanIssue, ...]
     text: str | None = field(repr=False)
+    diagnostics: tuple[ScannerDiagnostic, ...] = ()

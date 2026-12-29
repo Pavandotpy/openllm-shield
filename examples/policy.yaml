@@ -1,0 +1,6 @@
+category_actions:
+  secret: block
+rule_actions:
+  prompt.role_marker: review
+review_threshold: 75
+failure_mode: closed

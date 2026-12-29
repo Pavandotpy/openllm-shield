@@ -20,6 +20,21 @@ def test_risk_score_caps_at_one_hundred():
     assert RiskScorer().score(findings) == 100
 
 
+def test_risk_assessment_explains_capped_score_without_content():
+    scorer = RiskScorer()
+    result = Shield(risk_scorer=scorer).scan_input(
+        'password="first@example.org"; password=second-demo; password=third-demo'
+    )
+    assessment = scorer.assess((*result.findings, *result.findings))
+    assert assessment.score == result.risk_score == 100
+    assert assessment.raw_score == 150
+    assert tuple(group.weight for group in assessment.groups) == (50, 50, 50)
+    assert assessment.groups[0].rule_ids == (
+        "pii.email", "secret.credential_assignment"
+    )
+    assert "first@example.org" not in repr(assessment)
+
+
 def test_rule_override_takes_priority_and_configuration_is_copied():
     actions = {Category.PII: Action.BLOCK}
     rules = {"pii.email": Action.ALLOW}
