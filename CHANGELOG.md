@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+- Add an optional authenticated FastAPI gateway with bounded JSON requests, server-side routes, and input and output policy enforcement.
+
 ## 0.4.0 (unreleased)
 
 - Add synchronous text-chat adapters for cloud and local providers, with bounded HTTP transport and safe response validation.
