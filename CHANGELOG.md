@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+- Add opt-in CPU inference for local ONNX prompt classifiers, with bounded token windows and model-only review by default.
+
 ## 0.5.0 (unreleased)
 
 - Add an optional authenticated FastAPI gateway with bounded JSON requests, server-side routes, and input and output policy enforcement.

@@ -13,7 +13,7 @@ from .documents import (
 )
 from .engine import Shield
 from .exceptions import (
-    PolicyConfigError, ProviderError, ProviderRequestError, ProviderResponseError,
+    PolicyConfigError, PromptModelError, ProviderError, ProviderRequestError, ProviderResponseError,
     ProviderTransportError, RegistryError,
 )
 from .models import (
@@ -37,6 +37,7 @@ from .providers import (
     Role,
 )
 from .scanners.base import Scanner
+from .scanners.prompt_model import ModelPromptScanner, OnnxPromptClassifier, PromptClassifier, PromptWindowScore
 from .scanners.registry import ScannerRegistry
 
 __all__ = [
@@ -56,8 +57,13 @@ __all__ = [
     "FailureMode",
     "Finding",
     "Message",
+    "ModelPromptScanner",
+    "OnnxPromptClassifier",
     "Policy",
     "PolicyConfigError",
+    "PromptClassifier",
+    "PromptModelError",
+    "PromptWindowScore",
     "ProviderError",
     "ProviderRequestError",
     "ProviderResponseError",
