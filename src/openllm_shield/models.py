@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
 
 _RULE_IDENTIFIER = re.compile(r"[a-z][a-z0-9_.-]{0,63}")
+_MODEL_PROMPT_RULE = "prompt.ml_suspected"
 
 
 class Action(StrEnum):

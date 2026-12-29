@@ -92,6 +92,14 @@ Use `ScannerRegistry` to select trusted scanners by name, `RiskScorer.assess()` 
 
 Provider adapters are available for OpenAI-compatible services, hosted OpenAI, Anthropic, Gemini, Ollama, vLLM, and llama.cpp. Configure the adapter explicitly and surround each call with input and output policy checks. See the [provider guide](docs/providers.md) for setup and verified scope.
 
+## Run an HTTP gateway
+
+The optional `gateway` extra exposes the shared Shield pipeline over an authenticated HTTP endpoint. A server-side route binds a provider and model to an application route name. See the [gateway guide](docs/gateway.md) for setup and response handling.
+
+## Add a local prompt classifier
+
+The optional `ml` extra lets you register a trusted local ONNX checkpoint alongside the prompt rules. Model-only findings default to review. See the [prompt model guide](docs/prompt-model.md) for checkpoint setup, window limits, and threshold evaluation.
+
 ## Scope
 
 Prompt rules recognize selected English phrases and role markers. Per-character compatibility folding and removal of Unicode format characters help match some altered text. The PII rules cover common email shapes, NANP and international `+` phone candidates, Luhn-valid payment card candidates, and hyphenated US SSN candidates. Credential rules cover selected token formats, bearer values, credential assignments, database URLs, and private key blocks. Findings can include ordinary text that happens to match a pattern, and novel or differently formatted sensitive content can go undetected. Keep authorization and tool permissions in application code.

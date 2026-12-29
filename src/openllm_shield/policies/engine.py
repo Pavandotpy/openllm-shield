@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
 
-from ..models import Action, Category, Finding, ScanIssue
+from ..models import _MODEL_PROMPT_RULE, Action, Category, Finding, ScanIssue
 from .risk import _overlap_groups
 
 _DEFAULT_ACTIONS = {
@@ -57,7 +57,9 @@ class Policy:
         object.__setattr__(
             self, "category_actions", MappingProxyType(_DEFAULT_ACTIONS | category_actions)
         )
-        object.__setattr__(self, "rule_actions", MappingProxyType(rule_actions))
+        object.__setattr__(
+            self, "rule_actions", MappingProxyType({_MODEL_PROMPT_RULE: Action.REVIEW} | rule_actions)
+        )
 
     def enforce(
         self,
