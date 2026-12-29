@@ -1,6 +1,16 @@
 """Public API for local LLM security scanning."""
 
 from .config import load_policy
+from .documents import (
+    DocumentFinding,
+    DocumentFormat,
+    DocumentIssue,
+    DocumentLimits,
+    DocumentLocation,
+    DocumentReport,
+    DocumentSection,
+    DocumentSpan,
+)
 from .engine import Shield
 from .exceptions import PolicyConfigError, RegistryError
 from .models import (
@@ -32,6 +42,14 @@ __all__ = [
     "Category",
     "ChatRequest",
     "ChatResponse",
+    "DocumentFinding",
+    "DocumentFormat",
+    "DocumentIssue",
+    "DocumentLimits",
+    "DocumentLocation",
+    "DocumentReport",
+    "DocumentSection",
+    "DocumentSpan",
     "FailureMode",
     "Finding",
     "Message",

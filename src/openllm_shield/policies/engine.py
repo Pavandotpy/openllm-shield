@@ -12,6 +12,7 @@ _DEFAULT_ACTIONS = {
     Category.PROMPT_INJECTION: Action.BLOCK,
     Category.PII: Action.REDACT,
     Category.SECRET: Action.REDACT,
+    Category.SUSPICIOUS_LINK: Action.REVIEW,
 }
 _PRECEDENCE = (Action.BLOCK, Action.REVIEW, Action.REDACT, Action.ALLOW)
 _REDACTION = "[REDACTED]"
@@ -64,8 +65,10 @@ class Policy:
         findings: tuple[Finding, ...],
         risk_score: int,
         issues: tuple[ScanIssue, ...],
+        *,
+        release_end: int | None = None,
     ) -> tuple[Action, str | None]:
-        """Return the disposition and any text the policy permits releasing."""
+        """Enforce all findings and optionally release only a prefix of the text."""
         if ScanIssue.INPUT_TOO_LARGE in issues or (
             issues and self.failure_mode is FailureMode.CLOSED
         ):
@@ -89,12 +92,15 @@ class Policy:
         decision = next(action for action in _PRECEDENCE if action in actions)
         if decision in (Action.BLOCK, Action.REVIEW):
             return decision, None
+        release_text = text[:release_end]
         if decision is Action.REDACT:
             parts = []
             cursor = 0
             for start, end, _ in _overlap_groups(redactions):
-                parts.extend((text[cursor:start], _REDACTION))
-                cursor = end
-            parts.append(text[cursor:])
+                if start >= len(release_text):
+                    break
+                parts.extend((release_text[cursor:start], _REDACTION))
+                cursor = min(end, len(release_text))
+            parts.append(release_text[cursor:])
             return decision, "".join(parts)
-        return decision, text
+        return decision, release_text

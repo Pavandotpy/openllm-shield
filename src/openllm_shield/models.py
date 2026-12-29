@@ -22,6 +22,7 @@ class Category(StrEnum):
     PROMPT_INJECTION = "prompt_injection"
     PII = "pii"
     SECRET = "secret"
+    SUSPICIOUS_LINK = "suspicious_link"
 
 
 class Severity(IntEnum):
@@ -38,6 +39,7 @@ class Target(StrEnum):
 
     INPUT = "input"
     OUTPUT = "output"
+    DOCUMENT = "document"
 
 
 class ScanIssue(StrEnum):

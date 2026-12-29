@@ -1,6 +1,6 @@
 # OpenLLM Shield
 
-OpenLLM Shield is a provider-agnostic Python SDK for inspecting untrusted text at LLM application boundaries. Milestone 1 runs entirely on the CPU with the Python standard library. It scans prompts and complete model responses for selected prompt-injection indicators, personal data, and credentials.
+OpenLLM Shield is a provider-agnostic Python SDK for inspecting untrusted text at LLM application boundaries. The base installation uses the Python standard library and scans prompts, complete model responses, and TXT or CSV documents for selected security indicators. PDF and DOCX support is available through an optional extra.
 
 ## Install from a checkout
 
@@ -30,9 +30,28 @@ if result.action in (Action.ALLOW, Action.REDACT):
 
 Use the returned `result.text` when submitting allowed or redacted content to your model. Call `shield.scan_output(model_text)` before returning a complete response to the application. Forward content only for `ALLOW` and `REDACT`. For `REVIEW` and `BLOCK`, the result holds no text. An application that implements review should control access to the original content separately.
 
+## Scan documents
+
+TXT and CSV work with the base SDK. Install the extra below to scan PDF and DOCX from a checkout.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[documents]"
+.\.venv\Scripts\python.exe .\examples\scan_document.py
+```
+
+```python
+from openllm_shield import Action, Shield
+
+report = Shield().scan_document("memo.pdf")
+if report.complete and report.action in (Action.ALLOW, Action.REDACT):
+    text_for_model = report.text
+```
+
+Pass bytes with `format="pdf"` or another supported format when a document comes from an upload. Findings include page, paragraph, line, cell, or metadata locations. Extraction issues block release. Suspicious links default to `REVIEW`. The report provides policy-checked extracted body text for the LLM. See the [document security guide](docs/documents.md) for format coverage, limits, and report fields.
+
 ## Configure release policy
 
-The defaults block prompt-injection findings and redact PII and secrets. Rule-specific actions override category actions. When multiple rules match, the most restrictive outcome wins in this order.
+The defaults block prompt-injection findings, review suspicious document links, and redact PII and secrets. Rule-specific actions override category actions. When multiple rules match, the most restrictive outcome wins in this order.
 
 | Action | Result text |
 | --- | --- |
@@ -75,4 +94,4 @@ Use `ScannerRegistry` to select trusted scanners by name, `RiskScorer.assess()` 
 
 Prompt rules recognize selected English phrases and role markers. Per-character compatibility folding and removal of Unicode format characters help match some altered text. The PII rules cover common email shapes, NANP and international `+` phone candidates, Luhn-valid payment card candidates, and hyphenated US SSN candidates. Credential rules cover selected token formats, bearer values, credential assignments, database URLs, and private key blocks. Findings can include ordinary text that happens to match a pattern, and novel or differently formatted sensitive content can go undetected. Keep authorization and tool permissions in application code.
 
-The SDK inspects plain text and includes the provider interface. Provider adapters, document parsing, streaming inspection, persistence, and stronger detection for confidential or unsafe output are future milestones. Read the [foundation guide](docs/foundation.md) for the scan mechanics and deployment considerations.
+The SDK inspects text and supported document formats and includes the provider interface. Provider adapters, streaming inspection, persistence, and stronger detection for confidential or unsafe output are future milestones. Read the [foundation guide](docs/foundation.md) for the scan mechanics and deployment considerations.

@@ -1,9 +1,14 @@
 """Coordinate local scanners, risk scoring, and policy enforcement."""
 
 from collections.abc import Iterable
+from os import PathLike
 
+from .documents import DocumentFormat, DocumentLimits, DocumentReport
+from .documents._extraction import ExtractionError
+from .documents.scanner import DocumentLinkScanner, identify_format, prepare_document
 from .exceptions import RegistryError
 from .models import (
+    Action,
     Finding,
     ScanIssue,
     ScanResult,
@@ -16,6 +21,7 @@ from .scanners.base import Scanner
 from .scanners.registry import ScannerRegistry
 
 _MAX_FINDINGS = 2_048
+_DOCUMENT_LINK_SCANNER = DocumentLinkScanner()
 
 
 class Shield:
@@ -68,7 +74,39 @@ class Shield:
         """Inspect complete model-generated text before releasing it."""
         return self._scan(text, Target.OUTPUT)
 
-    def _scan(self, text: str, target: Target) -> ScanResult:
+    def scan_document(
+        self,
+        source: str | PathLike[str] | bytes,
+        *,
+        format: DocumentFormat | str | None = None,
+        limits: DocumentLimits | None = None,
+    ) -> DocumentReport:
+        """Inspect a local document or explicitly typed bytes before releasing text."""
+        if limits is None:
+            limits = DocumentLimits()
+        document_format = None
+        try:
+            document_format = identify_format(source, format)
+            prepared = prepare_document(
+                source, document_format, limits, self._max_chars
+            )
+        except ExtractionError as error:
+            return DocumentReport(document_format, Action.BLOCK, issues=(error.issue,))
+
+        result = self._scan(prepared.text, Target.DOCUMENT, release_end=prepared.body_end)
+        return DocumentReport(
+            document_format,
+            result.action,
+            risk_score=result.risk_score,
+            findings=tuple(prepared.locate(finding) for finding in result.findings),
+            scan_issues=result.issues,
+            diagnostics=result.diagnostics,
+            text=result.text,
+        )
+
+    def _scan(
+        self, text: str, target: Target, *, release_end: int | None = None
+    ) -> ScanResult:
         if not isinstance(text, str):
             raise TypeError("scan text must be a string")
 
@@ -78,7 +116,10 @@ class Shield:
         if len(text) > self._max_chars:
             issues.append(ScanIssue.INPUT_TOO_LARGE)
         else:
-            for name, scanner in self._scanners:
+            scanners = self._scanners
+            if target is Target.DOCUMENT:
+                scanners = (*scanners, ("document.links", _DOCUMENT_LINK_SCANNER))
+            for name, scanner in scanners:
                 try:
                     for finding in scanner.scan(text, target):
                         if len(findings) >= _MAX_FINDINGS:
@@ -116,9 +157,12 @@ class Shield:
         )
         scan_issues = tuple(dict.fromkeys(issues))
         score = self._risk_scorer.score(ordered)
-        action, release_text = self._policy.enforce(
-            text, ordered, score, scan_issues
-        )
+        if release_end is None:
+            action, release_text = self._policy.enforce(text, ordered, score, scan_issues)
+        else:
+            action, release_text = self._policy.enforce(
+                text, ordered, score, scan_issues, release_end=release_end
+            )
         return ScanResult(
             target, action, score, ordered, scan_issues, release_text,
             diagnostics=tuple(diagnostics),

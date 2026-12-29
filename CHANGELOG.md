@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+- Scan TXT, CSV, PDF, and DOCX with the shared Shield pipeline and source-relative findings.
+- Inspect selected metadata, hidden text, and links while exposing only policy-checked extracted body text.
+- Add bounded extraction, document failure reports, and optional PDF and DOCX dependencies.
+
 ## 0.2.0 (unreleased)
 
 - Add synchronous text-chat models, a provider interface, and explicit provider plugin discovery.
